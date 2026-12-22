@@ -1,5 +1,632 @@
 <!DOCTYPE html>
+<html lang="ru"><!DOCTYPE html>
 <html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СИМ-Гид — ремонт самокатов и СИМ</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+html, body { min-height: 100%; }
+body { background: #f5f7fb; color: #1a1f2b; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+
+header { background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.04); position: sticky; top: 0; z-index: 100; }
+.header-inner { max-width: 1200px; margin: 0 auto; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.logo { font-weight: 800; font-size: 24px; letter-spacing: -.5px; cursor: pointer; }
+.logo span { color: #3b7cff; }
+.back-btn { display: none; align-items: center; gap: 6px; background: none; border: none; font-size: 15px; font-weight: 600; color: #3b7cff; cursor: pointer; padding: 8px 12px; border-radius: 8px; transition: background .2s; }
+.back-btn:hover { background: #eef3ff; }
+.back-btn.show { display: flex; }
+
+main { flex: 1; max-width: 1200px; margin: 0 auto; padding: 40px 20px; width: 100%; }
+
+.hero { display: flex; align-items: center; gap: 60px; padding: 40px 0; }
+.hero-text h1 { font-size: 48px; line-height: 1.15; font-weight: 800; letter-spacing: -1px; margin-bottom: 20px; }
+.hero-text h1 span { color: #3b7cff; }
+.hero-text p { font-size: 18px; color: #4a5568; margin-bottom: 32px; max-width: 520px; }
+
+/* Hero-иллюстрация на чистом CSS + эмодзи — работает в fullscreen всегда */
+.hero-art {
+  flex: 1;
+  max-width: 480px;
+  height: 360px;
+  border-radius: 32px;
+  background: linear-gradient(145deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%);
+  box-shadow: 0 20px 60px rgba(59,124,255,.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero-art::before {
+  content: '';
+  position: absolute;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.35);
+  top: -90px; right: -70px;
+}
+.hero-art::after {
+  content: '';
+  position: absolute;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.22);
+  bottom: -60px; left: -40px;
+}
+.hero-emoji {
+  font-size: 190px;
+  line-height: 1;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 18px 22px rgba(15,23,42,.2));
+  transform: translateY(-6px) rotate(-3deg);
+  user-select: none;
+}
+
+.btn { display: inline-flex; align-items: center; gap: 8px; background: #3b7cff; color: #fff; padding: 16px 36px; border-radius: 50px; text-decoration: none; font-weight: 600; border: none; cursor: pointer; font-size: 16px; transition: background .2s, transform .1s; }
+.btn:hover { background: #2a5fd9; }
+.btn:active { transform: scale(.98); }
+
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 60px; }
+.feat { background: #fff; padding: 24px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,.03); }
+.feat-icon { font-size: 34px; margin-bottom: 12px; }
+.feat h3 { font-size: 17px; margin-bottom: 6px; }
+.feat p { color: #64748b; font-size: 14px; }
+
+.breadcrumbs { font-size: 14px; color: #94a3b8; margin-bottom: 20px; }
+.breadcrumbs a { color: #3b7cff; text-decoration: none; }
+.breadcrumbs span { margin: 0 8px; }
+
+.page-title { font-size: 36px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 8px; display: flex; align-items: center; gap: 16px; }
+.page-title .emoji { font-size: 44px; }
+.page-desc { color: #64748b; font-size: 16px; margin-bottom: 32px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.card { background: #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,.03); cursor: pointer; transition: transform .2s, box-shadow .2s, border-color .2s; border: 2px solid transparent; overflow: hidden; display: flex; flex-direction: column; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(59,124,255,.12); border-color: #eef3ff; }
+
+/* Плитка-эмодзи для карточек */
+.card-art {
+  width: 100%; height: 170px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  font-size: 84px; line-height: 1;
+}
+.card-art::before {
+  content: '';
+  position: absolute;
+  width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(255,255,255,.32);
+  top: -50px; right: -30px;
+}
+.card-art::after {
+  content: '';
+  position: absolute;
+  width: 90px; height: 90px; border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  bottom: -30px; left: -20px;
+}
+.card-art span {
+  position: relative; z-index: 2;
+  filter: drop-shadow(0 8px 12px rgba(15,23,42,.15));
+  user-select: none;
+}
+
+.card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+.card h3 { font-size: 18px; margin-bottom: 6px; }
+.card p { color: #64748b; font-size: 14px; flex: 1; }
+.card .arrow { color: #3b7cff; font-weight: 600; font-size: 14px; margin-top: 12px; display: inline-block; }
+
+.issue-card { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px; }
+.issue-card .issue-info { flex: 1; }
+.issue-card h3 { margin-bottom: 8px; }
+.difficulty { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.diff-easy { background: #e6f7ed; color: #0d9e4c; }
+.diff-medium { background: #fff4e0; color: #d97706; }
+.diff-hard { background: #fee; color: #dc2626; }
+.time-badge { color: #94a3b8; font-size: 13px; margin-left: 8px; }
+
+.issue-thumb {
+  width: 76px; height: 76px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 38px; line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6);
+}
+.issue-thumb span { filter: drop-shadow(0 4px 6px rgba(15,23,42,.15)); }
+
+.guide-header { background: #fff; border-radius: 24px; box-shadow: 0 8px 30px rgba(0,0,0,.03); margin-bottom: 24px; overflow: hidden; }
+.guide-header-inner { padding: 32px; }
+.guide-cover {
+  width: 100%; height: 230px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  font-size: 116px; line-height: 1;
+}
+.guide-cover::before {
+  content: '';
+  position: absolute;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: rgba(255,255,255,.3);
+  top: -70px; right: -40px;
+}
+.guide-cover span {
+  position: relative; z-index: 2;
+  filter: drop-shadow(0 12px 18px rgba(15,23,42,.18));
+  user-select: none;
+}
+
+.guide-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; align-items: center; }
+.meta-item { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #64748b; }
+.meta-item strong { color: #1a1f2b; }
+.meta-item .difficulty { margin-top: 0; }
+
+.tools-box { background: #fff; padding: 24px 32px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,.03); margin-bottom: 24px; }
+.tools-box h3 { margin-bottom: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; font-size: 13px; }
+.tools-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-tag { background: #eef3ff; color: #3b7cff; padding: 6px 14px; border-radius: 20px; font-size: 14px; font-weight: 500; }
+
+.steps-list { display: flex; flex-direction: column; gap: 16px; }
+.step-item { background: #fff; padding: 24px 28px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,.03); display: flex; gap: 20px; }
+.step-num { flex-shrink: 0; width: 44px; height: 44px; background: #3b7cff; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; }
+.step-text { flex: 1; font-size: 16px; padding-top: 8px; }
+
+.warning { background: #fff4e0; border-left: 4px solid #f59e0b; padding: 16px 20px; border-radius: 12px; margin-bottom: 24px; color: #92400e; font-size: 15px; }
+.warning strong { display: block; margin-bottom: 4px; }
+
+.qr-section { margin-top: 80px; background: #fff; border-radius: 32px; padding: 40px; box-shadow: 0 8px 30px rgba(0,0,0,.03); display: flex; align-items: center; gap: 40px; flex-wrap: wrap; justify-content: center; }
+.qr-block { width: 220px; height: 220px; border-radius: 20px; overflow: hidden; background: #f8fafc; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 40px rgba(59,124,255,.12); flex-shrink: 0; }
+.qr-block img, .qr-block canvas { width: 100%; height: 100%; display: block; }
+.qr-text { flex: 1; min-width: 260px; }
+.qr-text h3 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+.qr-text p { color: #64748b; font-size: 15px; }
+
+footer { background: #1a1f2b; color: #94a3b8; padding: 32px 20px; text-align: center; font-size: 14px; margin-top: 0; }
+
+@media (max-width: 768px) {
+  .hero { flex-direction: column; text-align: center; gap: 32px; }
+  .hero-text h1 { font-size: 34px; }
+  .hero-art { max-width: 100%; height: 260px; }
+  .hero-emoji { font-size: 140px; }
+  .features { grid-template-columns: 1fr; }
+  .page-title { font-size: 26px; }
+  .page-title .emoji { font-size: 32px; }
+  main { padding: 24px 16px; }
+  .guide-header-inner, .tools-box { padding: 20px; }
+  .guide-cover { height: 170px; font-size: 88px; }
+  .card-art { height: 145px; font-size: 72px; }
+  .step-item { padding: 20px; gap: 14px; }
+  .issue-thumb { width: 60px; height: 60px; font-size: 30px; }
+  .qr-section { padding: 28px 20px; gap: 24px; }
+  .qr-block { width: 180px; height: 180px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo" onclick="go('/')">СИМ<span>-Гид</span></div>
+    <button class="back-btn" id="backBtn" onclick="goBack()">← Назад</button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer>© 2025 СИМ-Гид — пошаговые гайды по ремонту средств индивидуальной мобильности</footer>
+
+<script>
+// ============================================================
+// АДРЕС САЙТА ДЛЯ QR
+// ============================================================
+const SITE_URL = 'https://simgidoo.github.io/simgidooo/';
+
+// ============================================================
+// СТИЛИ-ПЛИТКИ ДЛЯ ЭМОДЗИ-ИЛЛЮСТРАЦИЙ
+// ============================================================
+const PART_ART = {
+  scooter:   { emoji: '🛴', from: '#e0f2fe', to: '#7dd3fc' },
+  skate:     { emoji: '🛹', from: '#ffedd5', to: '#fdba74' },
+  gyro:      { emoji: '🛼', from: '#f3e8ff', to: '#d8b4fe' },
+  mono:      { emoji: '🎿', from: '#d1fae5', to: '#6ee7b7' },
+  motor:     { emoji: '⚙️', from: '#f1f5f9', to: '#cbd5e1' },
+  battery:   { emoji: '🔋', from: '#dcfce7', to: '#86efac' },
+  controller:{ emoji: '🎛️', from: '#fee2e2', to: '#fca5a5' },
+  brakes:    { emoji: '🛑', from: '#ffedd5', to: '#fdba74' },
+  tire:      { emoji: '🛞', from: '#e2e8f0', to: '#94a3b8' },
+  display:   { emoji: '📟', from: '#dbeafe', to: '#93c5fd' },
+  deck:      { emoji: '🪵', from: '#fef3c7', to: '#fcd34d' },
+  trucks:    { emoji: '⚙️', from: '#f1f5f9', to: '#cbd5e1' },
+  wheels:    { emoji: '🛞', from: '#ffedd5', to: '#fdba74' },
+  bearings:  { emoji: '🔩', from: '#f1f5f9', to: '#cbd5e1' },
+  board:     { emoji: '🎛️', from: '#e0e7ff', to: '#a5b4fc' },
+  gyroPart:  { emoji: '🧭', from: '#ccfbf1', to: '#5eead4' },
+  case:      { emoji: '🛡️', from: '#e2e8f0', to: '#94a3b8' },
+};
+
+const ISSUE_ART = {
+  noSpin:     { emoji: '⚙️', from: '#fee2e2', to: '#fca5a5' },
+  hot:        { emoji: '🔥', from: '#ffedd5', to: '#fdba74' },
+  noise:      { emoji: '🔊', from: '#fef3c7', to: '#fcd34d' },
+  noHold:     { emoji: '🔋', from: '#ffedd5', to: '#fdba74' },
+  noCharge:   { emoji: '🔌', from: '#fee2e2', to: '#fca5a5' },
+  swollen:    { emoji: '💥', from: '#fee2e2', to: '#fca5a5' },
+  noThrottle: { emoji: '🎛️', from: '#f3e8ff', to: '#d8b4fe' },
+  fuse:       { emoji: '⚡', from: '#fef3c7', to: '#fcd34d' },
+  noBrake:    { emoji: '🛑', from: '#fee2e2', to: '#fca5a5' },
+  squeak:     { emoji: '📢', from: '#ffedd5', to: '#fdba74' },
+  puncture:   { emoji: '🕳️', from: '#e2e8f0', to: '#94a3b8' },
+  replace:    { emoji: '🛞', from: '#dbeafe', to: '#93c5fd' },
+  notOn:      { emoji: '📴', from: '#f1f5f9', to: '#cbd5e1' },
+  error:      { emoji: '⚠️', from: '#fef3c7', to: '#fcd34d' },
+  crack:      { emoji: '💔', from: '#fee2e2', to: '#fca5a5' },
+  delam:      { emoji: '🧱', from: '#fef3c7', to: '#fcd34d' },
+  loose:      { emoji: '🔧', from: '#f1f5f9', to: '#cbd5e1' },
+  broken:     { emoji: '💥', from: '#fee2e2', to: '#fca5a5' },
+  worn:       { emoji: '⏳', from: '#fef3c7', to: '#fcd34d' },
+  stuck:      { emoji: '🔒', from: '#e2e8f0', to: '#94a3b8' },
+  rust:       { emoji: '🟤', from: '#ffedd5', to: '#d97706' },
+  noBalance:  { emoji: '⚖️', from: '#ccfbf1', to: '#5eead4' },
+  overheat:   { emoji: '🌡️', from: '#ffedd5', to: '#fdba74' },
+  noResponse: { emoji: '😶', from: '#e2e8f0', to: '#94a3b8' },
+  water:      { emoji: '💧', from: '#dbeafe', to: '#93c5fd' },
+  noStart:    { emoji: '🔘', from: '#e2e8f0', to: '#94a3b8' },
+};
+
+function artTile(art, cls) {
+  return `<div class="${cls}" style="background:linear-gradient(135deg, ${art.from}, ${art.to})"><span>${art.emoji}</span></div>`;
+}
+
+// ============================================================
+// ДАННЫЕ
+// ============================================================
+const DATA = {
+  scooter: {
+    name: 'Электросамокат', emoji: '🛴', art: PART_ART.scooter,
+    desc: 'Kugoo, Xiaomi, Ninebot, Dualtron и другие модели',
+    parts: {
+      motor: {
+        name: 'Мотор-колесо', emoji: '⚙️', art: PART_ART.motor, desc: 'Привод, вращающий колесо',
+        issues: {
+          'no-spin': { name: 'Мотор не крутит', difficulty: 'Средняя', time: '1–2 часа', tools: ['Мультиметр', 'Отвёртки', 'Паяльник', 'Изолента'], steps: ['Проверьте уровень заряда аккумулятора — при заряде ниже 20% мотор может не тянуть.', 'Осмотрите разъём подключения мотора к контроллеру: нет ли окисления и перегибов проводов.', 'Замерьте напряжение на фазных проводах мотора мультиметром в режиме DC (36/48/60 В по модели).', 'Проверьте датчики Холла: красный — питание 5 В, чёрный — земля. При медленном вращении сигнальные провода должны давать 0–5 В.', 'Прозвоните фазы: сопротивление между двумя фазами 0,5–2 Ом. Обрыв или КЗ — мотор под замену.', 'Если контроллер не подаёт питание — проверьте его выходы и при необходимости замените.', 'Сгоревший датчик Холла замените (паяльник + термоклей).'] },
+          'hot': { name: 'Перегревается', difficulty: 'Средняя', time: '40–60 минут', tools: ['Мультиметр', 'Термометр'], steps: ['Проверьте нагрузку: езда в горку с большим весом греет мотор сильнее.', 'Замерьте ток потребления — превышение номинала указывает на КЗ в обмотках.', 'Проверьте датчики Холла: некорректные сигналы заставляют контроллер гнать ток.', 'Осмотрите контроллер: перегрев радиатора, вздутые конденсаторы.', 'Проверьте тормоза — подклинивание создаёт дополнительную нагрузку.', 'Если мотор греется без нагрузки — обмотки или подшипники под замену.', 'Установите дополнительный радиатор или датчик температуры для контроля.'] },
+          'noise': { name: 'Гудит и скрипит', difficulty: 'Простая', time: '20–30 минут', tools: ['Набор ключей', 'Литиевая смазка'], steps: ['Поднимите самокат и покрутите колесо рукой — определите источник звука.', 'Проверьте люфт подшипников: покачайте колесо из стороны в сторону.', 'Снимите колесо, осмотрите подшипники — ржавчина или выработка → замена.', 'Смажьте ось и подшипники литиевой смазкой.', 'Проверьте затяжку гаек оси — ослабление даёт стук.', 'Осмотрите покрышку на инородные предметы и трещины.', 'Проверьте крепление мотор-колеса к деке — трещины в раме дают скрип.'] }
+        }
+      },
+      battery: {
+        name: 'Аккумулятор', emoji: '🔋', art: PART_ART.battery, desc: 'Питание самоката',
+        issues: {
+          'no-hold': { name: 'Не держит заряд', difficulty: 'Средняя', time: '30–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Замерьте напряжение на выходе батареи мультиметром под нагрузкой.', 'Проверьте количество циклов: после 500–800 циклов ёмкость падает до 60–70%.', 'Проверьте балансировку банок: разброс напряжений более 0,1 В — проблема.', 'Осмотрите BMS-плату: вздутые конденсаторы, следы перегрева.', 'Проверьте контакты и разъёмы на окисление.', 'Если батарее больше 2 лет — замена на новую.', 'При дисбалансе банок — балансировка или замена ячеек.'] },
+          'no-charge': { name: 'Не заряжается', difficulty: 'Простая', time: '20–40 минут', tools: ['Мультиметр', 'Зарядное устройство'], steps: ['Проверьте зарядное устройство: напряжение на выходе должно соответствовать номиналу батареи.', 'Проверьте разъём зарядки на окисление и механические повреждения.', 'Прозвоните цепь зарядки мультиметром.', 'Проверьте BMS: возможно, сработала защита. Отключите и подключите батарею заново.', 'Если батарея полностью разряжена (< 20 В) — BMS может блокировать заряд. «Толкните» заряд малым током.', 'При неисправности BMS — замена платы.', 'Если банки глубоко разряжены — батарея под замену.'] },
+          'swollen': { name: 'Вздулся', difficulty: 'Средняя', time: '30 минут', tools: ['Перчатки', 'Непроводящий контейнер'], warning: 'Вздутый аккумулятор огнеопасен! Не разбирайте, не прокалывайте и не заряжайте. Изолируйте от горючих материалов.', steps: ['Немедленно прекратите использование и зарядку.', 'Не разбирайте и не прокалывайте — риск возгорания!', 'Изолируйте батарею от горючих материалов.', 'Отнесите в пункт утилизации или мастерскую.', 'Замена батареи на новую — единственный безопасный вариант.', 'Проверьте контроллер и зарядное устройство — причиной мог быть перезаряд.', 'После замены проверьте настройки BMS.'] }
+        }
+      },
+      controller: {
+        name: 'Контроллер', emoji: '🎛️', art: PART_ART.controller, desc: 'Мозг самоката',
+        issues: {
+          'no-throttle': { name: 'Не реагирует на газ', difficulty: 'Средняя', time: '40–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Проверьте курок газа: замерьте напряжение на сигнальном проводе (0,8–4 В при нажатии).', 'Проверьте разъём курка к контроллеру.', 'Проверьте датчик Холла в курке — при износе сигнал пропадает.', 'Проверьте настройки контроллера (P-settings) — возможно, обнулились.', 'Проверьте питание контроллера — напряжение батареи на входе.', 'Проверьте выходы на мотор — при обрыве контроллер не запустится.', 'При неисправности курка — замена. При неисправности контроллера — ремонт или замена.'] },
+          'fuse': { name: 'Выбивает предохранитель', difficulty: 'Простая', time: '20–30 минут', tools: ['Мультиметр', 'Набор предохранителей'], steps: ['Найдите предохранитель (обычно в цепи батареи или на контроллере).', 'Проверьте его мультиметром — обрыв → замена на такой же номинал.', 'Ни в коем случае не ставьте предохранитель большего номинала!', 'Проверьте цепь на КЗ перед заменой.', 'Проверьте контроллер на признаки перегрева.', 'Проверьте батарею — глубокий разряд мог вызвать скачок тока.', 'Если предохранитель сгорает повторно — ищите КЗ в проводке.'] }
+        }
+      },
+      brakes: {
+        name: 'Тормоза', emoji: '🛑', art: PART_ART.brakes, desc: 'Дисковые и электронные тормоза',
+        issues: {
+          'no-brake': { name: 'Не тормозит', difficulty: 'Средняя', time: '30–50 минут', tools: ['Набор ключей', 'Отвёртки', 'Тросик или жидкость'], steps: ['Проверьте тросик или гидролинию на натяжение и целостность.', 'Осмотрите тормозные колодки — износ более 70% → замена.', 'Проверьте тормозной диск на биение и износ.', 'Отрегулируйте натяжение тросика (для механических тормозов).', 'Прокачайте гидравлику при мягком рычаге (для гидравлических).', 'Проверьте электронный тормоз (E-ABS): разъём, настройки контроллера.', 'Проверьте крепление суппорта — люфт устраняется затяжкой.'] },
+          'squeak': { name: 'Скрипят', difficulty: 'Простая', time: '20–30 минут', tools: ['Спирт', 'Наждачка', 'Набор ключей'], steps: ['Проверьте, не попала ли грязь или масло на колодки — очистите спиртом.', 'Осмотрите колодки на износ и неравномерную выработку.', 'Притрите колодки: разгонитесь и плавно тормозите 5–10 раз.', 'Проверьте центровку суппорта относительно диска.', 'Проверьте, не погнут ли диск — при биении заменить.', 'Смажьте направляющие суппорта (не на колодки!).', 'При сильном скрипе после притирки — замена колодок.'] }
+        }
+      },
+      tire: {
+        name: 'Колёса и шины', emoji: '🛞', art: PART_ART.tire, desc: 'Камеры, покрышки, подшипники',
+        issues: {
+          'puncture': { name: 'Прокол', difficulty: 'Простая', time: '30–40 минут', tools: ['Монтажки', 'Заплатки', 'Клей', 'Наждачка', 'Насос'], steps: ['Снимите колесо (открутите ось).', 'Демонтируйте покрышку с помощью монтажек.', 'Найдите прокол — накачайте камеру и опустите в воду.', 'Зачистите место прокола наждачкой.', 'Наклейте заплатку с клеем, прижмите.', 'Установите камеру, проверьте давление.', 'Соберите колесо, проверьте вращение.'] },
+          'replace': { name: 'Замена покрышки', difficulty: 'Простая', time: '30–50 минут', tools: ['Монтажки', 'Мыльный раствор', 'Насос', 'Ключи'], steps: ['Снимите колесо.', 'Спустите камеру, демонтируйте покрышку.', 'Установите новую покрышку (смажьте борта мыльным раствором).', 'Установите камеру, накачайте до номинала.', 'Проверьте биение колеса.', 'Установите колесо на место, затяните ось.', 'Проверьте тормозной диск на центровку (если есть).'] }
+        }
+      },
+      display: {
+        name: 'Дисплей и управление', emoji: '📟', art: PART_ART.display, desc: 'Экран, кнопки, курок газа',
+        issues: {
+          'not-on': { name: 'Не включается', difficulty: 'Средняя', time: '30–50 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Проверьте заряд батареи и предохранитель.', 'Проверьте разъём дисплея к контроллеру.', 'Замерьте напряжение питания дисплея (обычно 5 В или 36/48 В по модели).', 'Проверьте кнопку включения — прозвоните контакты.', 'Проверьте жгут проводов на переломы.', 'При неисправности дисплея — замена.', 'Проверьте настройки контроллера после замены.'] },
+          'error': { name: 'Показывает ошибку', difficulty: 'Простая', time: '10–20 минут', tools: ['Инструкция к модели'], steps: ['Считайте код ошибки на дисплее (E-коды).', 'E-01 — проблема с мотором (датчики Холла).', 'E-02 — проблема с тормозом.', 'E-03 — проблема с контроллером.', 'E-04 — проблема с батареей.', 'Проверьте соответствующий узел по гайду.', 'Сбросьте ошибку: выключите и включите самокат.'] }
+        }
+      }
+    }
+  },
+  skate: {
+    name: 'Скейтборд', emoji: '🛹', art: PART_ART.skate,
+    desc: 'Классические и электрические скейтборды',
+    parts: {
+      deck: { name: 'Дека', emoji: '🪵', art: PART_ART.deck, desc: 'Основа скейтборда', issues: {
+        'crack': { name: 'Треснула', difficulty: 'Простая', time: '20–30 минут', tools: ['Эпоксидка', 'Наждачка', 'Струбцины'], steps: ['Оцените трещину: если она на всю ширину — дека под замену.', 'Мелкие трещины у креплений можно залить эпоксидкой.', 'Зачистите место трещины наждачкой.', 'Нанесите эпоксидный клей, стяните струбцинами.', 'Дайте высохнуть 24 часа.', 'Установите металлическую пластину для усиления.', 'При серьёзном повреждении — замените деку.'] },
+        'delam': { name: 'Расслоилась', difficulty: 'Простая', time: '2–3 дня', tools: ['Эпоксидка', 'Шприц', 'Струбцины', 'Лак'], steps: ['Расслоение — внутрь попала вода.', 'Просушите деку при комнатной температуре 2–3 дня.', 'Не используйте фен — расслоение усилится.', 'Залейте эпоксидку в расслоение шприцем.', 'Стяните струбцинами на 24 часа.', 'Отшлифуйте края.', 'Покройте лаком для защиты от влаги.'] }
+      }},
+      trucks: { name: 'Подвеска (траки)', emoji: '⚙️', art: PART_ART.trucks, desc: 'Оси и амортизация', issues: {
+        'loose': { name: 'Люфт', difficulty: 'Простая', time: '10–20 минут', tools: ['Набор ключей', 'Смазка'], steps: ['Подтяните гайки на траках — люфт устраняется.', 'Проверьте состояние резиновых бушингов — треснутые заменить.', 'Проверьте подшипники в колёсах — люфт может идти от них.', 'Проверьте крепление траков к деке — болты могут ослабнуть.', 'При люфте в оси трака — замена трака.', 'Смажьте ось трака.', 'Проверьте геометрию траков — погнутые заменить.'] },
+        'broken': { name: 'Сломан', difficulty: 'Средняя', time: '20–30 минут', tools: ['Набор ключей', 'Новый трак'], warning: 'Не катайтесь со сломанным траком — это травмоопасно!', steps: ['Не катайтесь со сломанным траком — травмоопасно!', 'Снимите трак: открутите 4 болта крепления.', 'Подберите новый трак по ширине деки.', 'Установите, затяните болты крест-накрест.', 'Отрегулируйте жёсткость бушингов.', 'Проверьте, что колёса не задевают деку при повороте.', 'Сделайте тестовый заезд.'] }
+      }},
+      wheels: { name: 'Колёса', emoji: '🛞', art: PART_ART.wheels, desc: 'Полиуретановые колёса', issues: {
+        'worn': { name: 'Износились', difficulty: 'Простая', time: '15–25 минут', tools: ['Ключ для оси', 'Смазка'], steps: ['Износ более 70% — колёса под замену.', 'Снимите колёса с оси.', 'Проверьте подшипники — при люфте заменить.', 'Установите новые колёса, смажьте ось.', 'Проверьте вращение — должно быть свободным.', 'Отрегулируйте затяжку гайки оси.', 'Сделайте тестовый заезд.'] },
+        'stuck': { name: 'Заклинивают', difficulty: 'Простая', time: '15–30 минут', tools: ['Отвёртки', 'WD-40', 'Смазка'], steps: ['Снимите колесо.', 'Проверьте подшипники — грязь или ржавчина → замена либо чистка.', 'Промойте подшипники WD-40, затем смажьте.', 'Если подшипник рассыпался — заменить.', 'Проверьте ось на погнутость.', 'Установите колесо, проверьте вращение.', 'При сильном износе — замена колёс.'] }
+      }},
+      bearings: { name: 'Подшипники', emoji: '🔩', art: PART_ART.bearings, desc: 'Вращение колёс', issues: {
+        'noise': { name: 'Гудят', difficulty: 'Простая', time: '20–30 минут', tools: ['WD-40', 'Щётка', 'Смазка'], steps: ['Снимите колесо, извлеките подшипники.', 'Промойте WD-40, удалите грязь щёткой.', 'Высушите, нанесите смазку для подшипников.', 'Проверьте вращение — должно быть плавным и бесшумным.', 'При люфте или рассыпании — замена.', 'Установите подшипники обратно без перекоса.', 'Проверьте колёса на свободное вращение.'] },
+        'rust': { name: 'Ржавые', difficulty: 'Простая', time: '15–25 минут', tools: ['Съёмник', 'Новые подшипники'], steps: ['Ржавчина — подшипники под замену (чистка не поможет).', 'Извлеките старые подшипники.', 'Установите новые (нужен съёмник или молоток с оправкой).', 'Не используйте открытые подшипники во влажной среде.', 'Для защиты используйте закрытые подшипники (RS/ZZ).', 'Регулярно чистите и смазывайте.', 'Избегайте езды по лужам.'] }
+      }}
+    }
+  },
+  gyro: {
+    name: 'Гироскутер', emoji: '🛼', art: PART_ART.gyro,
+    desc: 'Гироскутеры 6.5", 8", 10"',
+    parts: {
+      wheels: { name: 'Мотор-колёса', emoji: '⚙️', art: PART_ART.motor, desc: 'Привод гироскутера', issues: {
+        'no-spin': { name: 'Не крутят', difficulty: 'Средняя', time: '40–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Проверьте заряд батареи.', 'Проверьте разъёмы мотор-колёс.', 'Замерьте напряжение на фазах.', 'Проверьте датчики Холла.', 'Проверьте гироскоп — при неисправности колёса не запустятся.', 'При КЗ в обмотках — замена колеса.', 'Проверьте плату управления.'] },
+        'noise': { name: 'Гудят и скрипят', difficulty: 'Простая', time: '20–30 минут', tools: ['Ключи', 'Смазка'], steps: ['Снимите колесо, проверьте подшипники.', 'Смажьте или замените подшипники.', 'Проверьте ось на люфт.', 'Осмотрите покрышку на износ.', 'Проверьте крепление мотор-колеса.', 'Устраните люфт затяжкой.', 'Сделайте тестовый заезд.'] }
+      }},
+      battery: { name: 'Аккумулятор', emoji: '🔋', art: PART_ART.battery, desc: 'Питание гироскутера', issues: {
+        'no-hold': { name: 'Не держит заряд', difficulty: 'Средняя', time: '30–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Замерьте напряжение под нагрузкой.', 'Проверьте BMS.', 'Проверьте балансировку банок.', 'Осмотрите на вздутие.', 'При износе — замена.', 'Проверьте зарядное устройство.', 'Проверьте плату управления на потребление.'] },
+        'no-charge': { name: 'Не заряжается', difficulty: 'Простая', time: '20–40 минут', tools: ['Мультиметр', 'Зарядное устройство'], steps: ['Проверьте зарядное устройство.', 'Проверьте разъём зарядки.', 'Проверьте BMS — защита могла сработать.', 'Разрядите полностью и зарядите снова.', 'Проверьте предохранитель.', 'При глубоком разряде «толкните» малым током.', 'Замена при неисправности.'] }
+      }},
+      board: { name: 'Плата управления', emoji: '🎛️', art: PART_ART.board, desc: 'Мозг гироскутера', issues: {
+        'no-start': { name: 'Не включается', difficulty: 'Средняя', time: '30–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Проверьте заряд батареи.', 'Проверьте кнопку включения.', 'Проверьте разъёмы платы.', 'Проверьте предохранитель.', 'Осмотрите плату на вздутые конденсаторы.', 'Проверьте гироскоп — при неисправности плата не запустится.', 'Замените плату при необходимости.'] },
+        'error': { name: 'Мигает индикаторами', difficulty: 'Простая', time: '10–30 минут', tools: ['Инструкция к модели'], steps: ['Определите код ошибки по миганию индикаторов.', '1 мигание — проблема с батареей.', '2 — проблема с гироскопом.', '3 — проблема с мотором.', '4 — проблема с платой.', 'Проверьте соответствующий узел.', 'Сбросьте ошибку выключением и включением.'] }
+      }},
+      gyro: { name: 'Гироскоп', emoji: '🧭', art: PART_ART.gyroPart, desc: 'Балансировка', issues: {
+        'no-balance': { name: 'Не держит баланс', difficulty: 'Средняя', time: '30–50 минут', tools: ['Ровная поверхность', 'Отвёртки'], steps: ['Проверьте, не наклонён ли гироскутер при включении.', 'Откалибруйте гироскоп: поставьте на ровную поверхность и включите.', 'Проверьте, не задевают ли колёса за корпус.', 'Проверьте плату — возможно, повреждён гироскоп.', 'Проверьте разъёмы.', 'При неисправности гироскопа — замена платы.', 'Сделайте тестовый заезд.'] }
+      }}
+    }
+  },
+  mono: {
+    name: 'Моноколесо', emoji: '🎿', art: PART_ART.mono,
+    desc: 'Электрические моноколёса',
+    parts: {
+      motor: { name: 'Мотор', emoji: '⚙️', art: PART_ART.motor, desc: 'Привод колеса', issues: {
+        'no-spin': { name: 'Не крутит', difficulty: 'Средняя', time: '1–2 часа', tools: ['Мультиметр', 'Отвёртки', 'Паяльник'], steps: ['Проверьте заряд батареи.', 'Проверьте разъёмы.', 'Замерьте фазы.', 'Проверьте датчики Холла.', 'Проверьте контроллер.', 'Проверьте педаль и датчик наклона.', 'Замена при неисправности.'] },
+        'overheat': { name: 'Перегревается', difficulty: 'Средняя', time: '40–60 минут', tools: ['Мультиметр', 'Термометр'], steps: ['Проверьте нагрузку — езда в горку.', 'Проверьте ток.', 'Проверьте датчики Холла.', 'Проверьте контроллер.', 'Проверьте тормоз.', 'Замените при перегреве обмоток.', 'Установите дополнительное охлаждение.'] }
+      }},
+      battery: { name: 'Батарея', emoji: '🔋', art: PART_ART.battery, desc: 'Питание моноколеса', issues: {
+        'no-hold': { name: 'Не держит заряд', difficulty: 'Средняя', time: '30–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Замерьте напряжение.', 'Проверьте BMS.', 'Проверьте баланс банок.', 'Проверьте циклы.', 'Замена при износе.', 'Проверьте зарядное.', 'Проверьте контроллер.'] },
+        'no-charge': { name: 'Не заряжается', difficulty: 'Простая', time: '20–40 минут', tools: ['Мультиметр'], steps: ['Проверьте зарядное.', 'Проверьте разъём.', 'Проверьте BMS.', 'Глубокий разряд — «толкните» малым током.', 'Проверьте предохранитель.', 'Замена при неисправности.'] }
+      }},
+      controller: { name: 'Контроллер', emoji: '🎛️', art: PART_ART.controller, desc: 'Управление моноколесом', issues: {
+        'no-response': { name: 'Не реагирует', difficulty: 'Средняя', time: '40–60 минут', tools: ['Мультиметр', 'Отвёртки'], steps: ['Проверьте заряд.', 'Проверьте разъём контроллера.', 'Проверьте предохранитель.', 'Проверьте плату на перегрев.', 'Проверьте датчик наклона.', 'Замените контроллер.', 'Проверьте настройки.'] },
+        'error': { name: 'Показывает ошибку', difficulty: 'Простая', time: '10–30 минут', tools: ['Инструкция к модели'], steps: ['Считайте код ошибки.', 'Проверьте соответствующий узел.', 'Сбросьте выключением.', 'Проверьте разъёмы.', 'Замените плату при необходимости.'] }
+      }},
+      case: { name: 'Корпус', emoji: '🛡️', art: PART_ART.case, desc: 'Защита внутренних компонентов', issues: {
+        'crack': { name: 'Треснул', difficulty: 'Простая', time: '30–60 минут', tools: ['Эпоксидка', 'Наждачка', 'Отвёртки'], steps: ['Оцените повреждение: если треснул корпус, вода попадёт внутрь.', 'Разберите корпус.', 'Зачистите трещину.', 'Залейте эпоксидкой или запаяйте.', 'Установите уплотнитель.', 'Соберите, проверьте герметичность.', 'При сильном повреждении — замена корпуса.'] },
+        'water': { name: 'Попала вода', difficulty: 'Средняя', time: '2–3 дня', tools: ['Отвёртки', 'Спирт', 'Салфетки'], warning: 'Не включайте моноколесо после попадания воды — риск КЗ и возгорания!', steps: ['Не включайте после попадания воды!', 'Разберите корпус, слейте воду.', 'Просушите 24–48 часов.', 'Проверьте плату на окисление — очистите спиртом.', 'Проверьте батарею.', 'Соберите, проверьте.', 'Замените уплотнители.'] }
+      }}
+    }
+  }
+};
+
+function go(path) { location.hash = path; }
+function goBack() { history.back(); }
+
+function diffClass(d) {
+  if (d === 'Простая') return 'diff-easy';
+  if (d === 'Средняя') return 'diff-medium';
+  return 'diff-hard';
+}
+
+// ============================================================
+// QR
+// ============================================================
+function qrImageUrl(url, size = 220) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(url)}&color=1a1f2b&bgcolor=f8fafc`;
+}
+
+function renderQrFallback(container, url) {
+  container.innerHTML = '';
+  const canvas = document.createElement('canvas');
+  canvas.width = 220; canvas.height = 220;
+  container.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 220, 220);
+  ctx.strokeStyle = '#3b7cff'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 204, 204);
+  ctx.fillStyle = '#3b7cff'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center';
+  ctx.fillText('📱', 110, 60);
+  ctx.font = 'bold 13px system-ui'; ctx.fillText('QR недоступен', 110, 85);
+  ctx.font = '10px system-ui'; ctx.fillStyle = '#64748b';
+  ctx.fillText('Открой URL вручную:', 110, 110);
+  ctx.fillStyle = '#3b7cff'; ctx.font = 'bold 11px system-ui';
+  const lines = url.match(/.{1,24}/g) || [url];
+  lines.slice(0, 5).forEach((line, i) => ctx.fillText(line, 110, 130 + i * 14));
+}
+
+// ============================================================
+// РЕНДЕР
+// ============================================================
+function renderHome() {
+  return `
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Ремонт <span>самокатов</span> и СИМ своими руками</h1>
+        <p>Пошаговые гайды по диагностике и ремонту электросамокатов, скейтбордов, гироскутеров и моноколёс. Выберите тип транспорта, найдите поломку и следуйте инструкции.</p>
+        <button class="btn" onclick="go('/transports')">Начать ремонт →</button>
+      </div>
+      <div class="hero-art">
+        <div class="hero-emoji">🛴</div>
+      </div>
+    </section>
+    <div class="features">
+      <div class="feat"><div class="feat-icon">🔍</div><h3>Точная диагностика</h3><p>Поймите причину поломки до разборки</p></div>
+      <div class="feat"><div class="feat-icon">🛠️</div><h3>Пошаговые инструкции</h3><p>Понятные шаги с инструментами и временем</p></div>
+      <div class="feat"><div class="feat-icon">🛡️</div><h3>Безопасность</h3><p>Предупреждения о рисках возгорания и травм</p></div>
+    </div>
+    <section class="qr-section">
+      <div class="qr-block" id="qrBlock">
+        <img src="${qrImageUrl(SITE_URL, 220)}" alt="QR-код на сайт" id="qrImg">
+      </div>
+      <div class="qr-text">
+        <h3>📱 Открыть на телефоне</h3>
+        <p>Наведите камеру на QR-код — сайт откроется на телефоне.</p>
+      </div>
+    </section>
+  `;
+}
+
+function renderTransports() {
+  const cards = Object.entries(DATA).map(([id, t]) => `
+    <div class="card" onclick="go('/t/${id}')">
+      ${artTile(t.art, 'card-art')}
+      <div class="card-body">
+        <h3>${t.emoji} ${t.name}</h3>
+        <p>${t.desc}</p>
+        <span class="arrow">Выбрать →</span>
+      </div>
+    </div>
+  `).join('');
+  return `
+    <div class="breadcrumbs"><a href="#" onclick="go('/');return false;">Главная</a><span>›</span>Типы транспорта</div>
+    <h1 class="page-title">Выберите транспорт</h1>
+    <p class="page-desc">Для какого устройства нужен ремонт?</p>
+    <div class="grid">${cards}</div>
+  `;
+}
+
+function renderParts(tId, t) {
+  const cards = Object.entries(t.parts).map(([id, p]) => `
+    <div class="card" onclick="go('/t/${tId}/${id}')">
+      ${artTile(p.art, 'card-art')}
+      <div class="card-body">
+        <h3>${p.emoji} ${p.name}</h3>
+        <p>${p.desc}</p>
+        <span class="arrow">Смотреть поломки →</span>
+      </div>
+    </div>
+  `).join('');
+  return `
+    <div class="breadcrumbs">
+      <a href="#" onclick="go('/');return false;">Главная</a><span>›</span>
+      <a href="#" onclick="go('/transports');return false;">Транспорт</a><span>›</span>
+      ${t.name}
+    </div>
+    <h1 class="page-title"><span class="emoji">${t.emoji}</span> ${t.name}</h1>
+    <p class="page-desc">Выберите узел или деталь, которая вас беспокоит</p>
+    <div class="grid">${cards}</div>
+  `;
+}
+
+function renderIssues(tId, pId, t, p) {
+  const cards = Object.entries(p.issues).map(([id, i]) => {
+    const art = ISSUE_ART[id] || { emoji: '🔧', from: '#e0f2fe', to: '#bae6fd' };
+    return `
+    <div class="card issue-card" onclick="go('/t/${tId}/${pId}/${id}')">
+      ${artTile(art, 'issue-thumb')}
+      <div class="issue-info">
+        <h3>${i.name}</h3>
+        <span class="difficulty ${diffClass(i.difficulty)}">${i.difficulty}</span>
+        <span class="time-badge">⏱ ${i.time}</span>
+      </div>
+      <div style="font-size:24px;color:#3b7cff;font-weight:700;">→</div>
+    </div>
+  `;
+  }).join('');
+  return `
+    <div class="breadcrumbs">
+      <a href="#" onclick="go('/');return false;">Главная</a><span>›</span>
+      <a href="#" onclick="go('/transports');return false;">Транспорт</a><span>›</span>
+      <a href="#" onclick="go('/t/${tId}');return false;">${t.name}</a><span>›</span>
+      ${p.name}
+    </div>
+    <h1 class="page-title"><span class="emoji">${p.emoji}</span> ${p.name}</h1>
+    <p class="page-desc">${p.desc}</p>
+    <div class="grid">${cards}</div>
+  `;
+}
+
+function renderGuide(tId, pId, iId, t, p, i) {
+  const art = ISSUE_ART[iId] || { emoji: '🔧', from: '#e0f2fe', to: '#bae6fd' };
+  const tools = i.tools.map(x => `<span class="tool-tag">${x}</span>`).join('');
+  const steps = i.steps.map((s, idx) => `
+    <div class="step-item">
+      <div class="step-num">${idx + 1}</div>
+      <div class="step-text">${s}</div>
+    </div>
+  `).join('');
+  const warning = i.warning ? `<div class="warning"><strong>⚠️ Внимание</strong>${i.warning}</div>` : '';
+  return `
+    <div class="breadcrumbs">
+      <a href="#" onclick="go('/');return false;">Главная</a><span>›</span>
+      <a href="#" onclick="go('/transports');return false;">Транспорт</a><span>›</span>
+      <a href="#" onclick="go('/t/${tId}');return false;">${t.name}</a><span>›</span>
+      <a href="#" onclick="go('/t/${tId}/${pId}');return false;">${p.name}</a><span>›</span>
+      ${i.name}
+    </div>
+    <div class="guide-header">
+      ${artTile(art, 'guide-cover')}
+      <div class="guide-header-inner">
+        <h1 class="page-title" style="margin-bottom:12px;">${i.name}</h1>
+        <div class="guide-meta">
+          <div class="meta-item">Сложность: <span class="difficulty ${diffClass(i.difficulty)}">${i.difficulty}</span></div>
+          <div class="meta-item">⏱ <strong>${i.time}</strong></div>
+        </div>
+      </div>
+    </div>
+    ${warning}
+    <div class="tools-box"><h3>Инструменты</h3><div class="tools-list">${tools}</div></div>
+    <h2 style="font-size:22px;font-weight:700;margin:32px 0 16px;">Пошаговая инструкция</h2>
+    <div class="steps-list">${steps}</div>
+  `;
+}
+
+// ============================================================
+// РОУТЕР
+// ============================================================
+function router() {
+  const hash = location.hash.slice(1) || '/';
+  const seg = hash.split('/').filter(Boolean);
+  const app = document.getElementById('app');
+  const backBtn = document.getElementById('backBtn');
+
+  if (seg.length === 0) {
+    app.innerHTML = renderHome();
+    backBtn.classList.remove('show');
+    setTimeout(function() {
+      const img = document.getElementById('qrImg');
+      const block = document.getElementById('qrBlock');
+      if (!img || !block) return;
+      if (!img.complete || img.naturalWidth === 0) renderQrFallback(block, SITE_URL);
+    }, 3000);
+    const img = document.getElementById('qrImg');
+    if (img) img.onerror = function() {
+      const block = document.getElementById('qrBlock');
+      if (block) renderQrFallback(block, SITE_URL);
+    };
+  } else if (seg[0] === 'transports') {
+    app.innerHTML = renderTransports();
+    backBtn.classList.add('show');
+  } else if (seg[0] === 't' && seg.length === 2) {
+    const t = DATA[seg[1]];
+    if (!t) return go('/');
+    app.innerHTML = renderParts(seg[1], t);
+    backBtn.classList.add('show');
+  } else if (seg[0] === 't' && seg.length === 3) {
+    const t = DATA[seg[1]];
+    const p = t && t.parts[seg[2]];
+    if (!p) return go('/');
+    app.innerHTML = renderIssues(seg[1], seg[2], t, p);
+    backBtn.classList.add('show');
+  } else if (seg[0] === 't' && seg.length === 4) {
+    const t = DATA[seg[1]];
+    const p = t && t.parts[seg[2]];
+    const i = p && p.issues[seg[3]];
+    if (!i) return go('/');
+    app.innerHTML = renderGuide(seg[1], seg[2], seg[3], t, p, i);
+    backBtn.classList.add('show');
+  } else {
+    go('/');
+  }
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', router);
+router();
+</script>
+
+</body>
+</html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
